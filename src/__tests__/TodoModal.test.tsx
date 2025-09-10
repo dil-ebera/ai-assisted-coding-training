@@ -138,7 +138,7 @@ describe('TodoModal Component', () => {
       title: 'Updated Todo',
       description: 'Updated Description',
       completed: true,
-      dueDate: '2024-12-30', // Date converted to ISO format may shift due to timezone
+      dueDate: '2024-12-31', // Date now uses local timezone formatting
     });
 
     // Should close the modal
