@@ -77,8 +77,15 @@ export const TodoModal: React.FC<TodoModalProps> = ({
   };
 
   const validateForm = () => {
-    const titleValid = title.trim() ? true : (setTitleError('Title is required'), false);
-    const dateValid = validateDate(dueDate);
+    let titleValid = true;
+    let dateValid = true;
+
+    if (!title.trim()) {
+      setTitleError('Title is required');
+      titleValid = false;
+    }
+
+    dateValid = validateDate(dueDate);
 
     return titleValid && dateValid;
   };
@@ -97,7 +104,7 @@ export const TodoModal: React.FC<TodoModalProps> = ({
         title: title.trim(),
         description: description.trim(),
         completed,
-        dueDate: dueDateString,
+        ...(dueDateString !== undefined && { dueDate: dueDateString }),
       });
     }
     onClose();
