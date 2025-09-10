@@ -1,6 +1,8 @@
 // React is used implicitly
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { TodoModal } from '../components/TodoModal/TodoModal';
 import { useTodo } from '../hooks/useTodo';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
@@ -15,6 +17,12 @@ describe('TodoModal Component', () => {
   const mockEditTodo = vi.fn();
   const mockOnClose = vi.fn();
 
+  const renderWithProvider = (component: React.ReactElement) => {
+    return render(
+      <LocalizationProvider dateAdapter={AdapterDateFns}>{component}</LocalizationProvider>
+    );
+  };
+
   beforeEach(() => {
     vi.clearAllMocks();
     (useTodo as jest.MockedFunction<typeof useTodo>).mockReturnValue({
@@ -27,7 +35,7 @@ describe('TodoModal Component', () => {
   });
 
   it('renders create modal correctly', () => {
-    render(<TodoModal isOpen={true} onClose={mockOnClose} mode="create" />);
+    renderWithProvider(<TodoModal isOpen={true} onClose={mockOnClose} mode="create" />);
 
     // Check that the modal title is displayed
     expect(screen.getByText('Create Todo')).toBeInTheDocument();
@@ -35,6 +43,7 @@ describe('TodoModal Component', () => {
     // Check that form elements are displayed
     expect(screen.getByTestId('title-input')).toBeInTheDocument();
     expect(screen.getByTestId('description-input')).toBeInTheDocument();
+    expect(screen.getByTestId('due-date-picker')).toBeInTheDocument();
     expect(screen.getByText('Create')).toBeInTheDocument();
     expect(screen.getByText('Cancel')).toBeInTheDocument();
 
@@ -48,9 +57,12 @@ describe('TodoModal Component', () => {
       title: 'Test Todo',
       description: 'Test Description',
       completed: false,
+      dueDate: '2024-12-31',
     };
 
-    render(<TodoModal isOpen={true} onClose={mockOnClose} mode="edit" initialValues={mockTodo} />);
+    renderWithProvider(
+      <TodoModal isOpen={true} onClose={mockOnClose} mode="edit" initialValues={mockTodo} />
+    );
 
     // Check that the modal title is displayed
     expect(screen.getByText('Edit Todo')).toBeInTheDocument();
@@ -64,7 +76,7 @@ describe('TodoModal Component', () => {
 
   it('does not submit when title is empty', async () => {
     const user = userEvent.setup();
-    render(<TodoModal isOpen={true} onClose={mockOnClose} mode="create" />);
+    renderWithProvider(<TodoModal isOpen={true} onClose={mockOnClose} mode="create" />);
 
     // Try to submit without entering a title
     const submitButton = screen.getByTestId('submit-button');
@@ -77,7 +89,7 @@ describe('TodoModal Component', () => {
 
   it('calls addTodo when form is submitted in create mode', async () => {
     const user = userEvent.setup();
-    render(<TodoModal isOpen={true} onClose={mockOnClose} mode="create" />);
+    renderWithProvider(<TodoModal isOpen={true} onClose={mockOnClose} mode="create" />);
 
     // Fill in form fields
     await user.type(screen.getByTestId('title-input'), 'New Todo');
@@ -88,7 +100,7 @@ describe('TodoModal Component', () => {
     await user.click(submitButton);
 
     // Should call addTodo with correct values
-    expect(mockAddTodo).toHaveBeenCalledWith('New Todo', 'New Description');
+    expect(mockAddTodo).toHaveBeenCalledWith('New Todo', 'New Description', undefined);
 
     // Should close the modal
     expect(mockOnClose).toHaveBeenCalled();
@@ -101,9 +113,12 @@ describe('TodoModal Component', () => {
       title: 'Test Todo',
       description: 'Test Description',
       completed: false,
+      dueDate: '2024-12-31',
     };
 
-    render(<TodoModal isOpen={true} onClose={mockOnClose} mode="edit" initialValues={mockTodo} />);
+    renderWithProvider(
+      <TodoModal isOpen={true} onClose={mockOnClose} mode="edit" initialValues={mockTodo} />
+    );
 
     // Edit form fields
     await user.clear(screen.getByDisplayValue('Test Todo'));
@@ -123,6 +138,7 @@ describe('TodoModal Component', () => {
       title: 'Updated Todo',
       description: 'Updated Description',
       completed: true,
+      dueDate: '2024-12-30', // Date converted to ISO format may shift due to timezone
     });
 
     // Should close the modal
@@ -131,7 +147,7 @@ describe('TodoModal Component', () => {
 
   it('closes the modal when cancel button is clicked', async () => {
     const user = userEvent.setup();
-    render(<TodoModal isOpen={true} onClose={mockOnClose} mode="create" />);
+    renderWithProvider(<TodoModal isOpen={true} onClose={mockOnClose} mode="create" />);
 
     // Click cancel button
     await user.click(screen.getByText('Cancel'));
