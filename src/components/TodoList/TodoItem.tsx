@@ -1,5 +1,15 @@
 import React from 'react';
-import { ListItem, ListItemText, IconButton, Checkbox, Divider, Typography } from '@mui/material';
+import {
+  ListItem,
+  ListItemText,
+  IconButton,
+  Checkbox,
+  Divider,
+  Typography,
+  Chip,
+  Box,
+} from '@mui/material';
+import { format, parseISO, isPast } from 'date-fns';
 import type { Todo } from '../../types/Todo';
 import { useTodo } from '../../hooks/useTodo';
 
@@ -10,6 +20,22 @@ interface TodoItemProps {
 
 export const TodoItem: React.FC<TodoItemProps> = ({ todo, onEditClick }) => {
   const { toggleTodoCompletion, deleteTodo } = useTodo();
+
+  const formatDueDate = (dueDate: string) => {
+    try {
+      return format(parseISO(dueDate), 'PP'); // e.g., "Jan 1, 2024"
+    } catch {
+      return 'Invalid date';
+    }
+  };
+
+  const isOverdue = (dueDate: string) => {
+    try {
+      return isPast(parseISO(dueDate)) && !todo.completed;
+    } catch {
+      return false;
+    }
+  };
 
   return (
     <>
@@ -62,15 +88,27 @@ export const TodoItem: React.FC<TodoItemProps> = ({ todo, onEditClick }) => {
             </Typography>
           }
           secondary={
-            <Typography
-              variant="body2"
-              sx={{
-                color: 'text.secondary',
-                textDecoration: todo.completed ? 'line-through' : 'none',
-              }}
-            >
-              {todo.description}
-            </Typography>
+            <Box>
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                  textDecoration: todo.completed ? 'line-through' : 'none',
+                }}
+              >
+                {todo.description}
+              </Typography>
+              {todo.dueDate && (
+                <Box sx={{ mt: 1 }}>
+                  <Chip
+                    label={`Due: ${formatDueDate(todo.dueDate)}`}
+                    size="small"
+                    color={isOverdue(todo.dueDate) ? 'error' : 'default'}
+                    variant={isOverdue(todo.dueDate) ? 'filled' : 'outlined'}
+                  />
+                </Box>
+              )}
+            </Box>
           }
         />
       </ListItem>

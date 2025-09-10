@@ -56,3 +56,6 @@ bin/
 
 tmp/*.md
 !tmp/AIADT-11-prompt-history.md
+
+# MCP configuration with sensitive tokens
+.cursor/mcp.json
