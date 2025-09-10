@@ -90,12 +90,16 @@ export const TodoModal: React.FC<TodoModalProps> = ({
     return titleValid && dateValid;
   };
 
+  const formatDateForStorage = (date: Date | null): string | undefined => {
+    return date ? date.toISOString().split('T')[0] : undefined;
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!validateForm()) return;
 
-    const dueDateString = dueDate ? dueDate.toISOString().split('T')[0] : undefined;
+    const dueDateString = formatDateForStorage(dueDate);
 
     if (mode === 'create') {
       addTodo(title.trim(), description.trim(), dueDateString);
@@ -104,7 +108,7 @@ export const TodoModal: React.FC<TodoModalProps> = ({
         title: title.trim(),
         description: description.trim(),
         completed,
-        ...(dueDateString !== undefined && { dueDate: dueDateString }),
+        ...(dueDateString ? { dueDate: dueDateString } : {}),
       });
     }
     onClose();
